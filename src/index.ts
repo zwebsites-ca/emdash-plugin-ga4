@@ -1,6 +1,6 @@
 import { definePlugin } from "emdash";
 import type { PluginDescriptor } from "emdash";
-import { gtagFragments } from "./gtag.js";
+import { googleFragments, searchConsoleMeta } from "./google.js";
 
 export const PLUGIN_ID = "em-ga4";
 export const PLUGIN_VERSION = "0.1.0";
@@ -19,25 +19,52 @@ export function ga4Plugin(): PluginDescriptor {
 export function createPlugin() {
   return definePlugin({
     id: PLUGIN_ID,
-    displayName: "GA4",
-    description: "Adds a Google tag to every public page.",
+    displayName: "Google tags",
+    description:
+      "Adds Google Analytics, Tag Manager, Search Console, and Ads to every public page.",
     version: PLUGIN_VERSION,
     capabilities: ["hooks.page-fragments:register"],
     admin: {
       settingsSchema: {
         gtag: {
           type: "string",
-          label: "GTAG",
+          label: "Google Analytics",
           description:
-            "GA4 measurement ID, for example G-XXXXXXXXXX. Saved here and added to every public page. Leave blank to turn it off.",
+            "Measurement ID, for example G-XXXXXXXXXX. Added to every public page. Leave blank to turn it off.",
+        },
+        gtm: {
+          type: "string",
+          label: "Google Tag Manager",
+          description:
+            "Container ID, for example GTM-XXXXXXX. Added to every public page. Leave blank to turn it off.",
+        },
+        searchConsole: {
+          type: "string",
+          label: "Google Search Console",
+          description:
+            "Verification token from the HTML tag method, for example abc123xyz. Added to every public page. Leave blank to turn it off.",
+        },
+        ads: {
+          type: "string",
+          label: "Google Ads",
+          description:
+            "Google Ads tag ID, for example AW-123456789. Added to every public page. Leave blank to turn it off.",
         },
       },
     },
     hooks: {
+      "page:metadata": async (event, ctx) => {
+        if (event.page.path.startsWith("/_emdash/")) return null;
+        return searchConsoleMeta(await ctx.settings.get<string>("searchConsole"));
+      },
       "page:fragments": async (event, ctx) => {
         if (event.page.path.startsWith("/_emdash/")) return null;
-        const gtag = await ctx.settings.get<string>("gtag");
-        return gtagFragments(gtag);
+        const [measurementId, containerId, adsId] = await Promise.all([
+          ctx.settings.get<string>("gtag"),
+          ctx.settings.get<string>("gtm"),
+          ctx.settings.get<string>("ads"),
+        ]);
+        return googleFragments({ measurementId, containerId, adsId });
       },
     },
   });

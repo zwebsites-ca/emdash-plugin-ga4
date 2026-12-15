@@ -1,7 +1,7 @@
 {
   "name": "emdash-plugin-ga4",
   "version": "0.1.0",
-  "description": "EmDash plugin that adds a Google tag (gtag.js) to every public page from a measurement ID saved in plugin settings.",
+  "description": "EmDash plugin that adds Google Analytics, Tag Manager, Search Console, and Ads to every public page from IDs saved in plugin settings.",
   "type": "module",
   "main": "./dist/index.mjs",
   "exports": {
@@ -15,7 +15,7 @@
     "build": "tsdown src/index.ts --format esm --dts --clean",
     "dev": "tsdown src/index.ts --format esm --dts --watch",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/gtag.test.ts"
+    "test": "node --test src/google.test.ts"
   },
   "peerDependencies": {
     "emdash": ">=1"
